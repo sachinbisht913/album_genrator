@@ -1,0 +1,26 @@
+.spread {
+  width: min(58%, 760px);
+  max-width: calc(100% - 72px);
+  max-height: calc(100% - 72px);
+  transform-origin: center center;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.canvas-zoom-controls { display:flex; align-items:center; gap:4px; margin-left:auto; margin-right:10px; border:1px solid #dfd8cf; border-radius:6px; background:#fffdf9; padding:2px; }
+.canvas-zoom-controls button { height:24px; min-width:27px; padding:0 5px; border-radius:4px; font-size:10px; color:#6f6254; }
+.canvas-zoom-controls button:hover { background:#eee7dd; }
+.canvas-zoom-controls span { min-width:37px; text-align:center; font:10px 'DM Mono'; color:#6f6254; }
+@media (max-width:920px) { .spread { width:min(58%,640px); max-width:calc(100% - 56px); } }
+@media (max-width:700px) { .spread { width:min(68%,560px); max-width:calc(100% - 36px); } }
+.canvas-resize-overlay { position:absolute; inset:0; z-index:50; pointer-events:none; }
+.canvas-resize-handle { position:absolute; width:10px; height:10px; border:1px solid #86613d; background:#fffdf9; border-radius:2px; pointer-events:auto; box-shadow:0 1px 3px #4a392833; }
+.canvas-resize-handle.nw { left:0; top:0; cursor:nwse-resize; }.canvas-resize-handle.n { left:calc(50% - 5px); top:0; cursor:ns-resize; }.canvas-resize-handle.ne { right:0; top:0; cursor:nesw-resize; }.canvas-resize-handle.e { right:0; top:calc(50% - 5px); cursor:ew-resize; }.canvas-resize-handle.se { right:0; bottom:0; cursor:nwse-resize; }.canvas-resize-handle.s { left:calc(50% - 5px); bottom:0; cursor:ns-resize; }.canvas-resize-handle.sw { left:0; bottom:0; cursor:nesw-resize; }.canvas-resize-handle.w { left:0; top:calc(50% - 5px); cursor:ew-resize; }
+.shape-tool-launch { position:relative; }
+.shape-tool-icon { font-size:20px; line-height:1; }
+.shape-tool-menu { position:absolute; left:72px; top:8px; z-index:1000; display:grid; gap:4px; min-width:170px; padding:8px; background:#fffdf8; border:1px solid #e4d9c9; border-radius:10px; box-shadow:0 12px 30px rgba(54,37,22,.18); }
+.shape-tool-menu button { border:0; background:transparent; text-align:left; padding:8px 10px; border-radius:6px; color:#493723; cursor:pointer; }
+.shape-tool-menu button:hover { background:#f2eadf; }
+.shape-drawing { cursor:crosshair; }
+.shape-draft { position:absolute; z-index:60; pointer-events:none; border:1px dashed #9b6b3d; background:rgba(214,172,125,.16); box-sizing:border-box; }
+.drawn-shape { position:absolute; z-index:5; box-sizing:border-box; touch-action:none; cursor:move; }
+.drawn-shape.selected { outline:2px solid #b47743; outline-offset:2px; }
+.drawn-shape .resize-handle { z-index:3; }

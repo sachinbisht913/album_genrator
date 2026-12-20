@@ -1,0 +1,24 @@
+import type { AlbumSize } from './types'
+
+export const albumPresets: Array<{label:string;width:number;height:number;unit:AlbumSize['unit']}> = [
+  {label:'Square 12 × 12 in',width:12,height:12,unit:'in'},
+  {label:'Square 10 × 10 in',width:10,height:10,unit:'in'},
+  {label:'Landscape 12 × 8 in',width:12,height:8,unit:'in'},
+  {label:'Landscape 14 × 10 in',width:14,height:10,unit:'in'},
+  {label:'A4 Portrait',width:210,height:297,unit:'mm'},
+  {label:'A4 Landscape',width:297,height:210,unit:'mm'},
+]
+
+export const inches = (value:number,unit:AlbumSize['unit']) => unit==='cm' ? value/2.54 : unit==='mm' ? value/25.4 : value
+
+export function openAlbumSettings(initial:AlbumSize,onSave:(next:AlbumSize)=>void){
+  const dialog=document.createElement('dialog'); dialog.className='dimension-dialog';
+  const options=albumPresets.map(p=>`<option value="${p.label}" ${initial.preset===p.label?'selected':''}>${p.label}</option>`).join('')
+  dialog.innerHTML=`<form method="dialog" class="dimension-form"><button type="button" class="dimension-close" aria-label="Close">×</button><div class="dimension-kicker">PRINT SETUP</div><h2>Album settings</h2><p>Set the physical page size. Existing objects stay in album-relative positions.</p><label>Preset<select name="preset"><option value="Custom">Custom size</option>${options}</select></label><div class="dimension-grid"><label>Width<input name="width" type="number" min="1" step="0.01" value="${initial.width}"></label><label>Height<input name="height" type="number" min="1" step="0.01" value="${initial.height}"></label></div><label>Units<select name="unit"><option value="in" ${initial.unit==='in'?'selected':''}>Inches</option><option value="cm" ${initial.unit==='cm'?'selected':''}>Centimeters</option><option value="mm" ${initial.unit==='mm'?'selected':''}>Millimeters</option></select></label><div class="dimension-readout"><span>Aspect ratio</span><b data-ratio>${(initial.width/initial.height).toFixed(3)} : 1</b></div><div class="dimension-grid"><label>Export DPI<input name="dpi" type="number" min="72" max="1200" step="1" value="${initial.dpi}"></label><label>Bleed<input name="bleed" type="number" min="0" step="0.01" value="${initial.bleed}"></label></div><div class="dimension-grid"><label>Safe margin<input name="safeMargin" type="number" min="0" step="0.01" value="${initial.safeMargin}"></label><label>Center gutter<input name="gutter" type="number" min="0" step="0.01" value="${initial.gutter}"></label></div><label>Editing mode<select name="spreadMode"><option value="single" ${initial.spreadMode==='single'?'selected':''}>Single-page editing</option><option value="double" ${initial.spreadMode==='double'?'selected':''}>Double-page spread editing</option></select></label><label class="dimension-check"><input name="showGuides" type="checkbox" ${initial.showGuides?'checked':''}> Show bleed, safe margin, and gutter guides</label><div class="dimension-actions"><button type="button" class="secondary" data-cancel>Cancel</button><button type="submit" class="primary">Apply dimensions</button></div></form>`
+  document.body.appendChild(dialog)
+  const form=dialog.querySelector('form') as HTMLFormElement; const preset=form.elements.namedItem('preset') as HTMLSelectElement; const unit=form.elements.namedItem('unit') as HTMLSelectElement; const width=form.elements.namedItem('width') as HTMLInputElement; const height=form.elements.namedItem('height') as HTMLInputElement; const ratio=dialog.querySelector('[data-ratio]') as HTMLElement
+  const updateRatio=()=>{ratio.textContent=`${(Number(width.value)/Math.max(0.01,Number(height.value))).toFixed(3)} : 1`};
+  preset.onchange=()=>{const p=albumPresets.find(x=>x.label===preset.value);if(p){width.value=String(p.width);height.value=String(p.height);unit.value=p.unit;updateRatio()}}; width.oninput=updateRatio;height.oninput=updateRatio;dialog.querySelector('[data-cancel]')?.addEventListener('click',()=>dialog.close());dialog.querySelector('.dimension-close')?.addEventListener('click',()=>dialog.close());
+  form.onsubmit=(event)=>{event.preventDefault();const next:AlbumSize={width:Number(width.value),height:Number(height.value),unit:unit.value as AlbumSize['unit'],dpi:Number((form.elements.namedItem('dpi') as HTMLInputElement).value),preset:preset.value,bleed:Number((form.elements.namedItem('bleed') as HTMLInputElement).value),safeMargin:Number((form.elements.namedItem('safeMargin') as HTMLInputElement).value),gutter:Number((form.elements.namedItem('gutter') as HTMLInputElement).value),spreadMode:(form.elements.namedItem('spreadMode') as HTMLSelectElement).value as AlbumSize['spreadMode'],showGuides:(form.elements.namedItem('showGuides') as HTMLInputElement).checked};onSave(next);dialog.close()};
+  dialog.addEventListener('close',()=>dialog.remove());dialog.showModal()
+}

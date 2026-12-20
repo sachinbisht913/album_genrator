@@ -1,0 +1,19 @@
+node_modules
+dist
+*.tsbuildinfo
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+service-account*.json
+
+# Local/private uploads and generated files
+uploads/
+private-uploads/
+.vercel/
+coverage/
+.DS_Store
